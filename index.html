@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>退去費チェック診断｜請求内容の確認ポイントを整理</title>
+  <meta name="description" content="退去費の請求内容を入力して、妥当性・交渉余地・確認ポイント・返信文を確認できる無料診断ツールです。" />
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #152033;
+      --muted: #64748b;
+      --line: #dbe3ef;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --soft: #eff6ff;
+      --ok: #0f766e;
+      --warn: #b45309;
+      --danger: #b91c1c;
+      --radius: 16px;
+      --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    header {
+      background: linear-gradient(135deg, #172554, #2563eb);
+      color: #fff;
+      padding: 38px 18px 42px;
+    }
+
+    .wrap {
+      width: min(1080px, 100%);
+      margin: 0 auto;
+    }
+
+    .hero h1 {
+      font-size: clamp(26px, 5vw, 44px);
+      line-height: 1.18;
+      margin: 0 0 12px;
+      letter-spacing: -0.03em;
+    }
+
+    .hero p {
+      max-width: 780px;
+      margin: 0;
+      color: rgba(255,255,255,0.9);
+      font-size: 16px;
+    }
+
+    main {
+      padding: 22px 14px 56px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 21px;
+      letter-spacing: -0.02em;
+    }
+
+    h3 {
+      margin: 22px 0 10px;
+      font-size: 17px;
+    }
+
+    .note {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #7c2d12;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 620px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 16px;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    .help {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .items {
+      display: grid;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .item-box {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      background: #fbfdff;
+    }
+
+    .item-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .item-title {
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .05s ease, opacity .2s ease;
+    }
+
+    button:active { transform: translateY(1px); }
+
+    .primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .primary:hover { background: var(--primary-dark); }
+
+    .secondary {
+      background: var(--soft);
+      color: var(--primary-dark);
+    }
+
+    .danger-btn {
+      background: #fee2e2;
+      color: var(--danger);
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+
+    .result-box {
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      padding: 16px;
+      background: #f8fafc;
+      min-height: 120px;
+    }
+
+    .rank {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .rank-a { background: #ecfdf5; color: var(--ok); }
+    .rank-b { background: #fffbeb; color: var(--warn); }
+    .rank-c { background: #eff6ff; color: var(--primary-dark); }
+    .rank-d { background: #fef2f2; color: var(--danger); }
+
+    .score {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    ul {
+      padding-left: 20px;
+      margin: 8px 0 14px;
+    }
+
+    .reply {
+      white-space: pre-wrap;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .mini-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: #fff;
+      margin-top: 10px;
+    }
+
+    .tag {
+      display: inline-block;
+      background: #e2e8f0;
+      color: #334155;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-right: 6px;
+      margin-bottom: 6px;
+    }
+
+    footer {
+      color: var(--muted);
+      font-size: 13px;
+      padding: 24px 14px 40px;
+      text-align: center;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap hero">
+      <h1>退去費チェック診断</h1>
+      <p>退去時の請求内容を入力すると、妥当性の目安・交渉余地・確認すべき項目・管理会社への返信文を自動で整理します。</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid">
+      <section>
+        <div class="card">
+          <h2>1. 基本情報</h2>
+          <div class="note">
+            このツールは法律相談や法的判断ではありません。国交省の原状回復ガイドライン等の考え方を参考に、請求内容の確認ポイントを整理するための簡易診断です。
+          </div>
+
+          <div class="form-grid">
+            <div>
+              <label for="years">入居年数</label>
+              <input id="years" type="number" min="0" max="30" step="0.5" value="2" />
+              <span class="help">例：2年なら「2」、2年半なら「2.5」</span>
+            </div>
+            <div>
+              <label for="total">請求総額</label>
+              <input id="total" type="number" min="0" step="1000" value="15500" />
+              <span class="help">円。明細合計と違ってもOK</span>
+            </div>
+            <div>
+              <label for="deposit">敷金</label>
+              <select id="deposit">
+                <option value="none">なし</option>
+                <option value="unknown">不明</option>
+                <option value="yes">あり</option>
+              </select>
+            </div>
+            <div>
+              <label for="depositAmount">敷金額</label>
+              <input id="depositAmount" type="number" min="0" step="1000" value="0" />
+            </div>
+            <div>
+              <label for="detail">請求明細</label>
+              <select id="detail">
+                <option value="yes">あり</option>
+                <option value="rough">ざっくりあり</option>
+                <option value="none">なし</option>
+              </select>
+            </div>
+            <div>
+              <label for="special">契約書の特約</label>
+              <select id="special">
+                <option value="unknown">不明</option>
+                <option value="none">なし</option>
+                <option value="yes">あり</option>
+              </select>
+            </div>
+            <div>
+              <label for="smoke">喫煙</label>
+              <select id="smoke">
+                <option value="no">なし</option>
+                <option value="yes">あり</option>
+              </select>
+            </div>
+            <div>
+              <label for="pet">ペット</label>
+              <select id="pet">
+                <option value="no">なし</option>
+                <option value="yes">あり</option>
+              </select>
+            </div>
+            <div>
+              <label for="cleaning">退去時の清掃</label>
+              <select id="cleaning">
+                <option value="normal">普通に清掃した</option>
+                <option value="good">かなり清掃した</option>
+                <option value="bad">あまり清掃していない</option>
+                <option value="unknown">不明</option>
+              </select>
+            </div>
+            <div>
+              <label for="signed">すでにサイン・支払い</label>
+              <select id="signed">
+                <option value="no">まだ</option>
+                <option value="signed">サイン済み</option>
+                <option value="paid">支払い済み</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>2. 請求項目</h2>
+          <p class="help">明細にある項目を追加してください。不明な部分は「不明」のままで診断できます。</p>
+          <div id="items" class="items"></div>
+          <div class="btn-row">
+            <button class="secondary" type="button" id="addItem">＋ 項目を追加</button>
+            <button class="primary" type="button" id="diagnose">診断する</button>
+            <button class="secondary" type="button" id="resetBtn">リセット</button>
+          </div>
+        </div>
+      </section>
+
+      <aside>
+        <div class="card">
+          <h2>診断結果</h2>
+          <div id="result" class="result-box">
+            入力後、「診断する」を押してください。
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>管理会社への返信文</h2>
+          <div id="reply" class="reply">診断後に自動生成されます。</div>
+          <div class="btn-row">
+            <button class="secondary" type="button" id="copyReply">返信文をコピー</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>ココナラ用メモ</h2>
+          <div class="mini-card">
+            <span class="tag">出品向き</span>
+            <span class="tag">明細チェック</span>
+            <span class="tag">返信文作成</span>
+            <p style="margin: 8px 0 0;">この診断結果をもとに「請求明細の確認ポイント整理」として納品すると使いやすいです。代理交渉・法的断定は避ける設計です。</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    © 退去費チェック診断｜簡易診断ツール
+  </footer>
+
+  <template id="itemTemplate">
+    <div class="item-box">
+      <div class="item-head">
+        <div class="item-title">請求項目</div>
+        <button class="danger-btn remove" type="button">削除</button>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>項目</label>
+          <select class="item-type">
+            <option value="wallpaper">クロス張替え</option>
+            <option value="floor">床・フローリング</option>
+            <option value="cf">クッションフロア</option>
+            <option value="tatami">畳・襖・障子</option>
+            <option value="house_cleaning">ハウスクリーニング</option>
+            <option value="aircon">エアコンクリーニング</option>
+            <option value="key">鍵交換</option>
+            <option value="mold">カビ</option>
+            <option value="smoke">タバコのヤニ・臭い</option>
+            <option value="pet">ペット傷・臭い</option>
+            <option value="left">残置物処分</option>
+            <option value="equipment">設備破損</option>
+            <option value="other">その他</option>
+          </select>
+        </div>
+        <div>
+          <label>請求額</label>
+          <input class="item-amount" type="number" min="0" step="1000" value="10000" />
+        </div>
+        <div>
+          <label>原因</label>
+          <select class="item-cause">
+            <option value="unknown">不明</option>
+            <option value="normal">通常使用・経年劣化っぽい</option>
+            <option value="damage">破損・傷</option>
+            <option value="dirt">汚れ</option>
+            <option value="smoke">喫煙</option>
+            <option value="pet">ペット</option>
+            <option value="mold">カビ</option>
+            <option value="left">残置物</option>
+          </select>
+        </div>
+        <div>
+          <label>施工範囲</label>
+          <select class="item-scope">
+            <option value="unknown">不明</option>
+            <option value="partial">一部</option>
+            <option value="one_side">一面</option>
+            <option value="room">一部屋全面</option>
+            <option value="all">部屋全体・広範囲</option>
+          </select>
+        </div>
+        <div>
+          <label>面積・数量</label>
+          <input class="item-area" type="number" min="0" step="0.1" placeholder="不明なら空欄" />
+        </div>
+        <div>
+          <label>単価</label>
+          <input class="item-unit" type="number" min="0" step="100" placeholder="不明なら空欄" />
+        </div>
+        <div>
+          <label>新品だったか</label>
+          <select class="item-new">
+            <option value="unknown">不明</option>
+            <option value="yes">入居時新品</option>
+            <option value="no">新品ではない</option>
+          </select>
+        </div>
+        <div>
+          <label>写真・証拠</label>
+          <select class="item-photo">
+            <option value="unknown">不明</option>
+            <option value="yes">写真あり</option>
+            <option value="no">写真なし</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <script>
+    const itemNames = {
+      wallpaper: 'クロス張替え',
+      floor: '床・フローリング',
+      cf: 'クッションフロア',
+      tatami: '畳・襖・障子',
+      house_cleaning: 'ハウスクリーニング',
+      aircon: 'エアコンクリーニング',
+      key: '鍵交換',
+      mold: 'カビ',
+      smoke: 'タバコのヤニ・臭い',
+      pet: 'ペット傷・臭い',
+      left: '残置物処分',
+      equipment: '設備破損',
+      other: 'その他'
+    };
+
+    const itemsEl = document.getElementById('items');
+    const template = document.getElementById('itemTemplate');
+    const resultEl = document.getElementById('result');
+    const replyEl = document.getElementById('reply');
+
+    function yen(n) {
+      if (!Number.isFinite(n)) return '不明';
+      return Math.round(n).toLocaleString('ja-JP') + '円';
+    }
+
+    function addItem(defaults = {}) {
+      const node = template.content.cloneNode(true);
+      const box = node.querySelector('.item-box');
+      if (defaults.type) node.querySelector('.item-type').value = defaults.type;
+      if (defaults.amount !== undefined) node.querySelector('.item-amount').value = defaults.amount;
+      if (defaults.cause) node.querySelector('.item-cause').value = defaults.cause;
+      if (defaults.scope) node.querySelector('.item-scope').value = defaults.scope;
+      box.querySelector('.remove').addEventListener('click', () => {
+        if (itemsEl.children.length > 1) box.remove();
+      });
+      itemsEl.appendChild(node);
+    }
+
+    function getItems() {
+      return [...itemsEl.querySelectorAll('.item-box')].map(box => ({
+        type: box.querySelector('.item-type').value,
+        amount: Number(box.querySelector('.item-amount').value || 0),
+        cause: box.querySelector('.item-cause').value,
+        scope: box.querySelector('.item-scope').value,
+        area: Number(box.querySelector('.item-area').value || 0),
+        unit: Number(box.querySelector('.item-unit').value || 0),
+        isNew: box.querySelector('.item-new').value,
+        photo: box.querySelector('.item-photo').value
+      }));
+    }
+
+    function residualRate(years) {
+      const rate = Math.max(0.01, (6 - years) / 6);
+      return Math.min(1, rate);
+    }
+
+    function analyzeItem(item, base) {
+      let score = 0;
+      const reasons = [];
+      const questions = [];
+      const highRisk = [];
+      const burdenLikely = [];
+      const rate = residualRate(base.years);
+      let estimated = null;
+
+      if (item.amount >= 50000) {
+        score += 18;
+        highRisk.push(`${itemNames[item.type]}の請求額が高めです。`);
+      } else if (item.amount >= 30000) {
+        score += 10;
+      }
+
+      if (item.type === 'wallpaper') {
+        score += 8;
+        estimated = item.amount * rate;
+        reasons.push(`クロスは入居年数を考慮できる可能性があります。入居${base.years}年の場合、簡易計算の残存率は約${Math.round(rate * 100)}%です。`);
+        if (base.years >= 6) {
+          score += 24;
+          reasons.push('入居6年以上の場合、クロス全額請求は交渉ポイントになりやすいです。');
+        } else if (base.years >= 3) {
+          score += 12;
+          reasons.push('入居3年以上のため、全額請求ではなく経年分の考慮を確認したいケースです。');
+        }
+        if (item.scope === 'room' || item.scope === 'all') {
+          score += 14;
+          questions.push('一部の傷・汚れに対して全面張替えが必要な理由');
+        }
+        if (!item.area) {
+          score += 8;
+          questions.push('クロスの張替え㎡数');
+        }
+        if (!item.unit) {
+          score += 8;
+          questions.push('クロスの1㎡あたりの単価');
+        }
+        questions.push('クロスの品番または種類');
+        questions.push('経過年数を考慮した計算になっているか');
+      }
+
+      if (item.type === 'house_cleaning') {
+        if (base.special === 'yes') {
+          reasons.push('ハウスクリーニングは特約がある場合、請求根拠を確認する流れになります。');
+        } else if (base.special === 'none') {
+          score += 12;
+          reasons.push('特約がない場合、通常清掃分まで借主負担になっていないか確認したい項目です。');
+        } else {
+          score += 8;
+          questions.push('ハウスクリーニング特約の有無と金額');
+        }
+        if (base.cleaning === 'good' || base.cleaning === 'normal') {
+          score += 6;
+          reasons.push('退去時に清掃している場合、通常清掃を超える汚れの有無が確認ポイントです。');
+        }
+      }
+
+      if (item.type === 'aircon') {
+        score += 6;
+        questions.push('エアコンクリーニング特約の有無');
+        questions.push('通常清掃か、汚れ・臭い等による追加清掃か');
+      }
+
+      if (item.type === 'key') {
+        score += 8;
+        questions.push('鍵交換費用の契約上の定め');
+        reasons.push('鍵交換は契約内容によって扱いが変わりやすい項目です。');
+      }
+
+      if (['smoke', 'pet', 'left', 'equipment'].includes(item.type)) {
+        burdenLikely.push(`${itemNames[item.type]}は借主負担寄りで見られやすい項目です。`);
+        score -= 8;
+      }
+
+      if (item.type === 'mold') {
+        if (item.cause === 'mold') {
+          burdenLikely.push('カビは放置や換気不足が明確だと借主負担寄りです。');
+          score -= 5;
+        } else {
+          score += 8;
+          questions.push('カビの原因が結露・建物構造・換気不足のどれにあたるか');
+        }
+      }
+
+      if (['normal'].includes(item.cause)) {
+        score += 18;
+        reasons.push('原因が通常使用・経年劣化に近い場合、借主負担かどうか確認が必要です。');
+      }
+      if (['damage', 'dirt'].includes(item.cause)) {
+        score += 4;
+        reasons.push('傷や汚れの範囲・原因・入居時状態の確認が重要です。');
+      }
+      if (['smoke', 'pet', 'left'].includes(item.cause)) {
+        score -= 10;
+        burdenLikely.push('原因が喫煙・ペット・残置物の場合、借主負担寄りになりやすいです。');
+      }
+      if (item.cause === 'unknown') {
+        score += 8;
+        questions.push(`${itemNames[item.type]}の請求理由`);
+      }
+
+      if (item.scope === 'unknown') {
+        score += 7;
+        questions.push(`${itemNames[item.type]}の施工範囲`);
+      }
+      if (item.photo === 'no' || item.photo === 'unknown') {
+        score += 4;
+        questions.push(`${itemNames[item.type]}の写真・根拠資料`);
+      }
+      if (item.isNew === 'no') {
+        score += 7;
+        reasons.push('入居時に新品でない場合、全額請求は確認ポイントになります。');
+      }
+      if (item.isNew === 'unknown') {
+        questions.push(`${itemNames[item.type]}が入居時に新品だったか`);
+      }
+
+      return {
+        name: itemNames[item.type],
+        amount: item.amount,
+        score,
+        reasons,
+        questions,
+        highRisk,
+        burdenLikely,
+        estimated
+      };
+    }
+
+    function diagnose() {
+      const base = {
+        years: Number(document.getElementById('years').value || 0),
+        total: Number(document.getElementById('total').value || 0),
+        deposit: document.getElementById('deposit').value,
+        depositAmount: Number(document.getElementById('depositAmount').value || 0),
+        detail: document.getElementById('detail').value,
+        special: document.getElementById('special').value,
+        smoke: document.getElementById('smoke').value,
+        pet: document.getElementById('pet').value,
+        cleaning: document.getElementById('cleaning').value,
+        signed: document.getElementById('signed').value
+      };
+      const items = getItems();
+      const analyses = items.map(item => analyzeItem(item, base));
+
+      let totalScore = analyses.reduce((sum, a) => sum + a.score, 0);
+      const globalReasons = [];
+      const globalQuestions = [];
+
+      if (base.detail === 'none') {
+        totalScore += 25;
+        globalReasons.push('請求明細がないため、金額の妥当性を判断できません。明細提示を求めるべきケースです。');
+        globalQuestions.push('項目別の金額、数量、単価が分かる明細');
+      } else if (base.detail === 'rough') {
+        totalScore += 12;
+        globalReasons.push('明細がざっくりしているため、数量・単価・施工範囲の確認が必要です。');
+        globalQuestions.push('数量・単価・施工範囲が分かる詳細明細');
+      }
+
+      if (base.special === 'unknown') {
+        totalScore += 8;
+        globalQuestions.push('契約書の原状回復特約の内容');
+      }
+
+      if (base.signed === 'signed' || base.signed === 'paid') {
+        totalScore += 10;
+        globalReasons.push('サイン済み・支払い済みの場合でも、明細や根拠の確認はできますが、個別相談向きです。');
+      }
+
+      if (base.total >= 100000) {
+        totalScore += 24;
+        globalReasons.push('請求総額が10万円以上のため、個別確認・専門相談も検討したい金額帯です。');
+      } else if (base.total >= 50000) {
+        totalScore += 12;
+        globalReasons.push('請求総額が5万円以上のため、明細と根拠の確認をおすすめします。');
+      }
+
+      if (base.deposit === 'none' && base.total > 30000) {
+        totalScore += 6;
+        globalReasons.push('敷金なしで追加請求が大きい場合、内訳確認が重要です。');
+      }
+
+      let rank = 'A';
+      let title = '妥当の可能性あり';
+      let rankClass = 'rank-a';
+      if (totalScore >= 75) {
+        rank = 'D';
+        title = '個別確認・専門相談推奨';
+        rankClass = 'rank-d';
+      } else if (totalScore >= 42) {
+        rank = 'C';
+        title = '交渉余地あり';
+        rankClass = 'rank-c';
+      } else if (totalScore >= 20) {
+        rank = 'B';
+        title = 'やや高い可能性あり';
+        rankClass = 'rank-b';
+      }
+
+      const allReasons = [...globalReasons, ...analyses.flatMap(a => a.reasons), ...analyses.flatMap(a => a.highRisk)];
+      const allQuestions = [...globalQuestions, ...analyses.flatMap(a => a.questions)];
+      const allBurden = analyses.flatMap(a => a.burdenLikely);
+      const uniqueReasons = [...new Set(allReasons)].slice(0, 10);
+      const uniqueQuestions = [...new Set(allQuestions)].slice(0, 12);
+      const uniqueBurden = [...new Set(allBurden)].slice(0, 6);
+
+      const itemHtml = analyses.map(a => {
+        const estimatedText = a.estimated !== null ? `<p><strong>簡易負担目安：</strong>${yen(a.estimated)}前後<br><span class="help">※クロス等の経年考慮を単純計算した目安です。実際の負担額を断定するものではありません。</span></p>` : '';
+        return `<div class="mini-card"><strong>${a.name}</strong>：${yen(a.amount)}${estimatedText}</div>`;
+      }).join('');
+
+      resultEl.innerHTML = `
+        <div class="rank ${rankClass}">${rank}：${title}</div>
+        <div class="score">診断スコア：${Math.round(totalScore)}点 / 請求総額：${yen(base.total)}</div>
+        <h3>項目別</h3>
+        ${itemHtml || '<p>項目がありません。</p>'}
+        <h3>主な理由</h3>
+        <ul>${uniqueReasons.length ? uniqueReasons.map(r => `<li>${r}</li>`).join('') : '<li>大きな問題点は少なめです。</li>'}</ul>
+        ${uniqueBurden.length ? `<h3>借主負担寄りの注意点</h3><ul>${uniqueBurden.map(r => `<li>${r}</li>`).join('')}</ul>` : ''}
+        <h3>確認すべきこと</h3>
+        <ul>${uniqueQuestions.length ? uniqueQuestions.map(q => `<li>${q}</li>`).join('') : '<li>明細の内容と契約書の特約を確認してください。</li>'}</ul>
+      `;
+
+      const qText = uniqueQuestions.length ? uniqueQuestions.map(q => `・${q}`).join('\n') : '・項目別の金額、数量、単価、施工範囲\n・契約書の特約内容';
+      const reasonText = uniqueReasons.length ? uniqueReasons.slice(0, 4).map(r => `・${r}`).join('\n') : '・請求内容の内訳を確認したいため';
+      replyEl.textContent = `ご請求内容を確認しました。\n\n内容確認のため、以下についてご教示いただけますでしょうか。\n\n${qText}\n\n現時点では、以下の点が気になっております。\n\n${reasonText}\n\nお手数ですが、金額の根拠が分かる明細とあわせて再度ご提示いただけますと幸いです。\nよろしくお願いいたします。`;
+    }
+
+    document.getElementById('addItem').addEventListener('click', () => addItem());
+    document.getElementById('diagnose').addEventListener('click', diagnose);
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      document.getElementById('years').value = 2;
+      document.getElementById('total').value = 0;
+      document.getElementById('deposit').value = 'none';
+      document.getElementById('depositAmount').value = 0;
+      document.getElementById('detail').value = 'yes';
+      document.getElementById('special').value = 'unknown';
+      document.getElementById('smoke').value = 'no';
+      document.getElementById('pet').value = 'no';
+      document.getElementById('cleaning').value = 'normal';
+      document.getElementById('signed').value = 'no';
+      itemsEl.innerHTML = '';
+      addItem({ type: 'wallpaper', amount: 10000 });
+      resultEl.textContent = '入力後、「診断する」を押してください。';
+      replyEl.textContent = '診断後に自動生成されます。';
+    });
+    document.getElementById('copyReply').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(replyEl.textContent);
+        alert('返信文をコピーしました。');
+      } catch (e) {
+        alert('コピーできませんでした。手動で選択してコピーしてください。');
+      }
+    });
+
+    addItem({ type: 'left', amount: 15500, cause: 'left', scope: 'partial' });
+  </script>
+</body>
+</html>
